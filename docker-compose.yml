@@ -1,0 +1,32 @@
+# Always-on Jellyfin server.
+# Start / update:  docker compose up -d        (run from C:\Projects\JellyTV)
+# TV connects to:  http://localhost:8096
+name: jellyfin
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    # Comes back after crashes, Docker restarts and PC reboots (once Docker Desktop is running).
+    restart: unless-stopped
+    ports:
+      - "8096:8096/tcp"
+    environment:
+      # Address Jellyfin advertises to clients on the LAN.
+      - JELLYFIN_PublishedServerUrl=http://192.168.0.10:8096
+    volumes:
+      # Server database and settings live in Docker volumes: SQLite is faster and
+      # more reliable there than on a Windows folder mount.
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      # Your media stays on the host. Read-write so Jellyfin can delete items
+      # and save subtitles/artwork next to your files. Add ":ro" for read-only.
+      - type: bind
+        source: C:\Media
+        target: /media
+        bind:
+          create_host_path: false
+
+volumes:
+  jellyfin-config:
+  jellyfin-cache:
